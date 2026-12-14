@@ -1,0 +1,50 @@
+name: Build Pikafish engine from source (NDK)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install NDK r28c
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;28.2.13676358"
+
+      - name: Fetch Pikafish 2026-09-06 source and matching NNUE
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/pikafish-src.zip \
+            "https://gh-proxy.com/https://github.com/official-pikafish/Pikafish/archive/refs/tags/Pikafish-2026-09-06.zip"
+          unzip -q /tmp/pikafish-src.zip -d /tmp/pf
+          curl -fL --retry 3 -o /tmp/pf.7z \
+            "https://gh-proxy.com/https://github.com/official-pikafish/Pikafish/releases/download/Pikafish-2026-09-06/Pikafish.2026-09-06.7z"
+          7z x -y -o/tmp/pfrel /tmp/pf.7z pikafish.nnue >/dev/null
+          cp /tmp/pfrel/pikafish.nnue /tmp/pf/Pikafish-Pikafish-2026-09-06/src/pikafish.nnue
+
+      - name: Build armv8 static executable with 16 KB page alignment
+        run: |
+          set -euo pipefail
+          NDK="$ANDROID_HOME/ndk/28.2.13676358"
+          export PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
+          cd /tmp/pf/Pikafish-Pikafish-2026-09-06/src
+          make build ARCH=armv8 COMP=ndk -j"$(nproc)" \
+            EXTRALDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
+          ls -la pikafish
+          readelf -h pikafish | grep -E "Type|Machine"
+          readelf -l pikafish | grep -A1 LOAD
+          (readelf -d pikafish || true) | head -20
+          cp pikafish /tmp/libpikafish_engine.so
+          sha256sum /tmp/libpikafish_engine.so
+
+      - name: Upload engine binary
+        uses: actions/upload-artifact@v7
+        with:
+          name: pikafish-android-arm64-16kb
+          path: /tmp/libpikafish_engine.so
+          if-no-files-found: error

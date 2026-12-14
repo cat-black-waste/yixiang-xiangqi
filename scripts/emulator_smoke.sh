@@ -52,9 +52,7 @@ adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
 adb exec-out cat /sdcard/window_dump.xml > screenshots/ui-05-game.xml || true
 
 echo "== move the red cannon from h2 to e2 (炮二平五)"
-python3 scripts/ui_smoke.py tap "对弈" || true
-sleep 1
-python3 scripts/ui_smoke.py has "对弈" || true
+python3 scripts/ui_smoke.py has "悔棋" || true
 python3 scripts/ui_smoke.py board h 2 || true
 sleep 1
 adb exec-out screencap -p > screenshots/06-selected.png
