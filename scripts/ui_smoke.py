@@ -129,7 +129,7 @@ def main():
         b = max(matches, key=lambda n: area(n["bounds"]))["bounds"]
         w = b[2] - b[0]
         h = b[3] - b[1]
-        cell = min(w / (8.0 + 2 * 0.62), h / (9.0 + 2 * 0.62))
+        cell = min(w / (8.0 + 2 * 0.92), h / (9.0 + 2 * 0.92))
         ox = b[0] + (w - 8.0 * cell) / 2.0
         oy = b[1] + (h - 9.0 * cell) / 2.0
         x = int(ox + file * cell)

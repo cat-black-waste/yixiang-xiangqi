@@ -60,7 +60,7 @@ data class BoardAnimation(
     val captured: Piece?,
 )
 
-private const val MARGIN_CELLS = 0.62f
+private const val MARGIN_CELLS = 0.92f
 private const val BOARD_ASPECT = 8.0f + 2 * MARGIN_CELLS
 private const val BOARD_ASPECT_H = 9.0f + 2 * MARGIN_CELLS
 
@@ -293,7 +293,7 @@ fun BoardView(
                     textLayoutResult = bottom,
                     topLeft = Offset(
                         point(file, 0).x - bottom.size.width / 2f,
-                        oy + 9f * cell + cell * 0.16f,
+                        oy + 9f * cell + cell * 0.50f,
                     ),
                 )
                 val top = textMeasurer.measure((file + 1).toString(), coordStyle)
@@ -301,7 +301,7 @@ fun BoardView(
                     textLayoutResult = top,
                     topLeft = Offset(
                         point(file, 9).x - top.size.width / 2f,
-                        oy - cell * 0.16f - top.size.height,
+                        oy - cell * 0.50f - top.size.height,
                     ),
                 )
             }

@@ -10,7 +10,10 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="Pikafish-2026-09-06"
 ASSET="Pikafish.2026-09-06.7z"
 ASSET_SHA256="41952bbfe2520faceb5902c69e6ab4845cc999841d2b49a95cc1be7867a25e5b"
-BIN_SHA256="6c06b8752e10c1ed605fa836d2c9bbf885e9c402b216023040ddf4586f4320b1"
+# Engine binary built from the pinned source with NDK r28c (16 KB-aligned static PIE,
+# stripped). Reproduce with .github/workflows/engine.yml.
+BIN_SHA256="3cf54d2f4603104b23070d7a7f0b2ea425c22bb2dd71a19288faae140dce719f"
+BIN_SRC="$ROOT/engine/bin/arm64-v8a/libpikafish_engine.so"
 NNUE_SHA256="7d13d73569a9b571ba0eb20cf1596247bc2a42738967e61afef6482b231e900e"
 
 WORK="${YIXIANG_ENGINE_CACHE:-${TMPDIR:-/tmp}/yixiang-pikafish}"
@@ -43,17 +46,15 @@ fi
 
 echo "$ASSET_SHA256  $WORK/$ASSET" | sha256sum -c -
 
-if [ ! -d "$WORK/extracted" ]; then
+NNUE_SRC="$WORK/extracted/pikafish.nnue"
+if [ ! -f "$NNUE_SRC" ] || [ "$(sha256 "$NNUE_SRC")" != "$NNUE_SHA256" ]; then
   if ! command -v 7z >/dev/null 2>&1; then
     echo "7z is required to extract $ASSET (install p7zip-full)" >&2
     exit 1
   fi
   mkdir -p "$WORK/extracted"
-  7z x -y -o"$WORK/extracted" "$WORK/$ASSET" > /dev/null
+  7z x -y -o"$WORK/extracted" "$WORK/$ASSET" pikafish.nnue > /dev/null
 fi
-
-BIN_SRC="$WORK/extracted/Pikafish-Android-arm64-universal"
-NNUE_SRC="$WORK/extracted/pikafish.nnue"
 
 echo "$BIN_SHA256  $BIN_SRC" | sha256sum -c -
 echo "$NNUE_SHA256  $NNUE_SRC" | sha256sum -c -

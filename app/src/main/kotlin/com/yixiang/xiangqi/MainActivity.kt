@@ -27,12 +27,4 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        if (isFinishing) {
-            // The process is going away; the engine process exits with it. Keep the
-            // singleton engine alive across configuration changes.
-        }
-    }
 }
