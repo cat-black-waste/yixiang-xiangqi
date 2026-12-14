@@ -52,27 +52,32 @@ adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
 adb exec-out cat /sdcard/window_dump.xml > screenshots/ui-05-game.xml || true
 
 echo "== move the red cannon from h2 to e2 (炮二平五)"
+python3 scripts/ui_smoke.py tap "对弈" || true
+sleep 1
+python3 scripts/ui_smoke.py has "对弈" || true
 python3 scripts/ui_smoke.py board h 2 || true
+sleep 1
+adb exec-out screencap -p > screenshots/06-selected.png
 python3 scripts/ui_smoke.py board e 2 || true
 sleep 4
-adb exec-out screencap -p > screenshots/06-move.png
+adb exec-out screencap -p > screenshots/07-move.png
 
 echo "== open the annotation sheet"
 python3 scripts/ui_smoke.py tap "着法评注" || true
 sleep 2
-adb exec-out screencap -p > screenshots/07-notes.png
+adb exec-out screencap -p > screenshots/08-notes.png
 adb shell input keyevent 4
 sleep 1
 
 echo "== back to home, open the review"
 adb shell input keyevent 4
 sleep 2
-adb exec-out screencap -p > screenshots/08-home-game.png
+adb exec-out screencap -p > screenshots/09-home-game.png
 python3 scripts/ui_smoke.py tap "复盘评注" || true
 sleep 3
-adb exec-out screencap -p > screenshots/09-review.png
+adb exec-out screencap -p > screenshots/10-review.png
 adb shell uiautomator dump /sdcard/window_dump.xml >/dev/null 2>&1 || true
-adb exec-out cat /sdcard/window_dump.xml > screenshots/ui-09-review.xml || true
+adb exec-out cat /sdcard/window_dump.xml > screenshots/ui-10-review.xml || true
 
 echo "== crash log"
 adb logcat -d -s AndroidRuntime:E > screenshots/androidruntime-errors.txt

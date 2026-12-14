@@ -24,6 +24,19 @@ def dump_xml(attempts=5):
     raise RuntimeError("uiautomator dump failed")
 
 
+def screen_size():
+    out = adb("shell", "wm", "size")
+    m = re.search(r"(\d+)x(\d+)", out)
+    if not m:
+        return 1080, 1920
+    return int(m.group(1)), int(m.group(2))
+
+
+def scroll_down():
+    w, h = screen_size()
+    adb("shell", "input", "swipe", str(w // 2), str(int(h * 0.78)), str(w // 2), str(int(h * 0.32)), "400")
+
+
 def nodes(xml):
     root = ET.fromstring(xml)
     for node in root.iter("node"):
@@ -54,7 +67,7 @@ def find(substring, require_tap=True, scroll=True):
             return matches[0]
         if attempt < attempts - 1 and scroll:
             # Scroll down (finger moves up) to reveal lower content.
-            adb("shell", "input", "swipe", "540", "1700", "540", "700", "350")
+            scroll_down()
             time.sleep(1.2)
     return None
 
