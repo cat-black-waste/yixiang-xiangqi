@@ -83,5 +83,6 @@ dependencies {
     implementation(libs.miuix.nav)
     implementation(libs.miuix.glass)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.kotlinx.coroutines.android)
     testImplementation(libs.junit)
 }

@@ -69,7 +69,7 @@ import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.extended.Back
 import top.yukonga.miuix.kmp.icon.extended.Help
 import top.yukonga.miuix.kmp.icon.extended.Notes
-import top.yukonga.miuix.kmp.icon.extended.Stop
+import top.yukonga.miuix.kmp.icon.extended.Blocklist
 import top.yukonga.miuix.kmp.icon.extended.Undo
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
@@ -507,7 +507,7 @@ private fun ActionBar(
                 onClick = onShowNotes,
             )
             ActionItem(
-                icon = MiuixIcons.Stop,
+                icon = MiuixIcons.Blocklist,
                 label = "认输",
                 enabled = gc.started && !gc.game.isOver,
                 scheme = scheme,
@@ -618,12 +618,12 @@ private fun resultSummary(result: GameResult, playerSide: Side): String {
     val loserName = if (winner == Side.RED) "黑方" else "红方"
     val won = winner == playerSide
     return when (result.termination) {
-        Termination.CHECKMATE -> "$winnerName将死$loserName，${if (won) "恭喜获胜！" else "再接再厉。"}"
-        Termination.STALEMATE -> "$loserName无子可动（困毙），$winnerName获胜。"
-        Termination.RESIGN -> "你选择了认输，$winnerName获胜。"
+        Termination.CHECKMATE -> "${winnerName}将死${loserName}，${if (won) "恭喜获胜！" else "再接再厉。"}"
+        Termination.STALEMATE -> "${loserName}无子可动（困毙），${winnerName}获胜。"
+        Termination.RESIGN -> "你选择了认输，${winnerName}获胜。"
         Termination.REPETITION -> "三次重复局面，按和棋处理。"
         Termination.MOVE_LIMIT -> "六十回合无吃子，按自然限招判和。"
-        Termination.LONG_CHECK -> "${if (winner == Side.RED) "黑方" else "红方"}长将判负，$winnerName获胜。"
+        Termination.LONG_CHECK -> "${if (winner == Side.RED) "黑方" else "红方"}长将判负，${winnerName}获胜。"
         Termination.NONE -> ""
     }
 }

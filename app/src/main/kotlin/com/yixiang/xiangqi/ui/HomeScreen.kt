@@ -47,7 +47,7 @@ import com.yixiang.xiangqi.ui.components.PulseDot
 import com.yixiang.xiangqi.ui.components.Reveal
 import com.yixiang.xiangqi.ui.theme.YixiangKai
 import kotlin.math.roundToInt
-import top.yukonga.miuix.kmp.basic.ArrowPreference
+import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
