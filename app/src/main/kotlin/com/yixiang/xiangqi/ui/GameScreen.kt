@@ -152,6 +152,7 @@ fun GameScreen(
             )
         },
     ) { padding ->
+        Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -222,7 +223,6 @@ fun GameScreen(
                 onResign = { showResignDialog = true },
             )
         }
-    }
 
     OverlayBottomSheet(
         show = showSheet,
@@ -298,6 +298,8 @@ fun GameScreen(
                 colors = ButtonDefaults.textButtonColorsPrimary(),
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+    }
         }
     }
 }

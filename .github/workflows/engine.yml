@@ -33,8 +33,11 @@ jobs:
           NDK="$ANDROID_HOME/ndk/28.2.13676358"
           export PATH="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin:$PATH"
           cd /tmp/pf/Pikafish-Pikafish-2026-09-06/src
+          # Report the pinned release tag in `id name` instead of the archive's dev-nogit string.
+          sed -i 's/constexpr std::string_view version = "dev";/constexpr std::string_view version = "2026-09-06";/' misc.cpp
           make build ARCH=armv8 COMP=ndk -j"$(nproc)" \
             EXTRALDFLAGS="-Wl,-z,max-page-size=16384 -Wl,-z,common-page-size=16384"
+          llvm-strip --strip-all pikafish
           ls -la pikafish
           readelf -h pikafish | grep -E "Type|Machine"
           readelf -l pikafish | grep -A1 LOAD
