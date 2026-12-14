@@ -1,0 +1,17 @@
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Engine artifacts fetched by scripts/fetch_engine.sh (upstream release, GPL-3.0)
+app/src/main/jniLibs/arm64-v8a/libpikafish_engine.so
+app/src/main/assets/pikafish/pikafish.nnue
+app/src/main/assets/licenses/
+
+signing/

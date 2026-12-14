@@ -1,0 +1,96 @@
+name: Build Yixiang APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: yixiang-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Install 7z if missing
+        run: |
+          if ! command -v 7z >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq p7zip-full
+          fi
+
+      - name: Fetch Pikafish engine, NNUE and licenses
+        run: bash scripts/fetch_engine.sh
+
+      - name: Unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace --no-daemon
+
+      - name: Decode release keystore
+        env:
+          XIANGQI_KEYSTORE_BASE64: ${{ secrets.XIANGQI_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$XIANGQI_KEYSTORE_BASE64" ]; then
+            echo "XIANGQI_KEYSTORE_BASE64 secret is not configured" >&2
+            exit 1
+          fi
+          mkdir -p signing
+          printf '%s' "$XIANGQI_KEYSTORE_BASE64" | base64 -d > signing/release.keystore
+
+      - name: Build signed release APK (R8 + resource shrinking)
+        env:
+          XIANGQI_KEYSTORE: ${{ github.workspace }}/signing/release.keystore
+          XIANGQI_STORE_PASSWORD: ${{ secrets.XIANGQI_STORE_PASSWORD }}
+          XIANGQI_KEY_ALIAS: ${{ secrets.XIANGQI_KEY_ALIAS }}
+          XIANGQI_KEY_PASSWORD: ${{ secrets.XIANGQI_KEY_PASSWORD }}
+        run: ./gradlew :app:assembleRelease --stacktrace --no-daemon
+
+      - name: Verify APK signature and contents
+        run: |
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "APK=$APK"
+          ls -la "$APK"
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -12
+          unzip -l "$APK" | grep -E "libpikafish_engine.so|pikafish.nnue|classes.*dex" | head -10
+          if [ -f app/build/outputs/mapping/release/mapping.txt ]; then
+            echo "R8 mapping: $(wc -l < app/build/outputs/mapping/release/mapping.txt) lines"
+          fi
+          if [ -f app/build/outputs/mapping/release/resources.txt ]; then
+            echo "Resource shrink report: $(wc -l < app/build/outputs/mapping/release/resources.txt) lines"
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: yixiang-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload mapping and test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: yixiang-build-reports
+          path: |
+            app/build/outputs/mapping/release/mapping.txt
+            app/build/outputs/mapping/release/resources.txt
+            app/build/reports/tests/
+          if-no-files-found: ignore
