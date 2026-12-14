@@ -280,9 +280,13 @@ class Coach(private val searcher: Searcher) {
         if (isBest) {
             sb.append("与引擎首选一致。")
         } else if (bestNotation != null) {
-            sb.append("引擎首选 ").append(bestNotation).append("。")
-            sb.append("本步损失约 ").append(loss).append(" 分（约 ")
-                .append(String.format(java.util.Locale.US, "%.1f", loss / 100.0)).append(" 兵的价值）。")
+            if (loss <= 15) {
+                sb.append("与引擎首选 ").append(bestNotation).append(" 评价相当。")
+            } else {
+                sb.append("引擎首选 ").append(bestNotation).append("。")
+                sb.append("本步损失约 ").append(loss).append(" 分（约 ")
+                    .append(String.format(java.util.Locale.US, "%.1f", loss / 100.0)).append(" 兵的价值）。")
+            }
         } else {
             sb.append("本步损失约 ").append(loss).append(" 分。")
         }
